@@ -18,3 +18,7 @@ The template uses the local Orb build. If the checkout has a different directory
 Change the package name in `package.json` and run `npm install --package-lock-only` to update the lockfile. Set the game title in `index.html`, set the canvas size and zoom in `src/main.ts`, and put your game logic in `src/GameScene.ts`. Orb calls `update(dt)` with elapsed seconds and `render(ctx)` with a 2D canvas context.
 
 Run `npm run typecheck` to check the TypeScript. `npm run build` checks the types and builds the site into `dist/`. Use `npm run preview` to serve that build locally. Vite uses relative URLs so you can host `dist/` at the site root or under a subdirectory.
+
+## GitHub Pages
+
+In the repository's **Settings → Pages**, set **Build and deployment → Source** to **GitHub Actions**. Each push to `main` then runs the build and publishes `dist/` to GitHub Pages. You can also start a deployment from the Actions tab.

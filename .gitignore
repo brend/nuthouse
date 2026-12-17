@@ -1,2 +1,8 @@
 dist/
 node_modules/
+
+# Local configuration and tooling output
+.env.local
+.env.*.local
+npm-debug.log*
+.DS_Store
