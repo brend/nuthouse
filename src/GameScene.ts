@@ -24,6 +24,7 @@ export class GameScene implements Scene {
     private readonly world: World,
   ) {
     world.create(new Sprite("assets/room.png"), new Position());
+    world.create(new Sprite("assets/plant.png"), new Position(260, 50));
     this.boy = world.create(
       new Sprite("assets/boy.png", 3),
       new Position(INITIAL_FOOT.x, INITIAL_FOOT.y),
