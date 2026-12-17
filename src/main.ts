@@ -2,7 +2,7 @@ import { Engine, World } from "@waldrumpus/orb";
 import { GameScene } from "./GameScene";
 
 const width = 320;
-const height = 180;
+const height = 240;
 const zoom = 3;
 const world = new World();
 const scene = new GameScene(width, height, world);

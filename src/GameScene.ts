@@ -1,6 +1,7 @@
 import { Entity, Sprite, type Scene, type World } from "@waldrumpus/orb";
 import { PixelsPerSecond, Point, Position } from "./components";
 import { Path } from "./Path";
+import { Verb } from "./Verb";
 
 const WALK_SPEED: PixelsPerSecond = 64;
 const FLOOR_Y = 123;
@@ -17,6 +18,7 @@ function clamp(value: number, min: number, max: number): number {
 export class GameScene implements Scene {
   private readonly boy: Entity;
   private facingLeft = false;
+  private readonly verbs: Verb[];
 
   constructor(
     private readonly width: number,
@@ -29,6 +31,12 @@ export class GameScene implements Scene {
       new Sprite("assets/boy.png", 3),
       new Position(INITIAL_FOOT.x, INITIAL_FOOT.y),
     );
+    this.verbs = [
+      new Verb("Look", { x: 0, y: 180 }, { w: 40, h: 20 }),
+      new Verb("Walk", { x: 40, y: 180 }, { w: 40, h: 20 }),
+      new Verb("Take", { x: 80, y: 180 }, { w: 40, h: 20 }),
+      new Verb("Use", { x: 120, y: 180 }, { w: 40, h: 20 }),
+    ];
   }
 
   update(dt: number): void {
@@ -36,7 +44,7 @@ export class GameScene implements Scene {
     this.updateAnimations(dt);
   }
 
-  updateWalk(dt: number): void {
+  private updateWalk(dt: number): void {
     const path = this.world.get(this.boy, Path);
     if (!path) {
       return;
@@ -52,14 +60,14 @@ export class GameScene implements Scene {
     this.setBoyPosition(path.position);
   }
 
-  updateAnimations(dt: number): void {
+  private updateAnimations(dt: number): void {
     if (this.isWalking) {
       const sprite = this.world.get(this.boy, Sprite);
       sprite?.update(dt);
     }
   }
 
-  setBoyPosition(newPosition: Point): void {
+  private setBoyPosition(newPosition: Point): void {
     const p = this.world.get(this.boy, Position);
     if (p) {
       p.x = newPosition.x;
@@ -67,11 +75,16 @@ export class GameScene implements Scene {
     }
   }
 
-  get isWalking(): boolean {
+  private get isWalking(): boolean {
     return this.world.get(this.boy, Path) !== undefined;
   }
 
   render(ctx: CanvasRenderingContext2D): void {
+    this.renderSprites(ctx);
+    this.renderVerbs(ctx);
+  }
+
+  private renderSprites(ctx: CanvasRenderingContext2D): void {
     this.world.each([Sprite, Position], (entity, s, p) => {
       if (entity === this.boy) {
         s.render(ctx, p.x - BOY_FOOT_X, p.y - BOY_HEIGHT, {
@@ -83,21 +96,49 @@ export class GameScene implements Scene {
     });
   }
 
+  private renderVerbs(ctx: CanvasRenderingContext2D): void {
+    for (const verb of this.verbs) {
+      verb.render(ctx);
+    }
+  }
+
   onPointerDown(x: number, y: number): void {
+    const verb = this.verbAt(x, y);
+
+    if (verb) {
+      this.activateVerb(verb);
+      return;
+    }
+
     if (y < FLOOR_Y) {
       return;
     }
+
     this.walkTo(x, y);
   }
 
-  clearPath(): void {
+  private verbAt(x: number, y: number): Verb | undefined {
+    for (const verb of this.verbs) {
+      if (verb.contains(x, y)) {
+        return verb;
+      }
+    }
+  }
+
+  private activateVerb(verb: Verb): void {
+    for (const v of this.verbs) {
+      v.isActive = v === verb;
+    }
+  }
+
+  private clearPath(): void {
     const path = this.world.get(this.boy, Path);
     if (path) {
       this.world.remove(this.boy, path);
     }
   }
 
-  walkTo(x: number, y: number): void {
+  private walkTo(x: number, y: number): void {
     this.clearPath();
     const start = this.world.get(this.boy, Position)!;
     const minX = BOY_FOOT_X;
