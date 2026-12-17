@@ -13,7 +13,7 @@ export class Verb {
     const { x, y } = this.position;
     const { w, h } = this.size;
     ctx.strokeStyle = this.color;
-    ctx.font = "Courier-New";
+    ctx.font = "10px serif";
     ctx.strokeText(this.name, x + 2, y + h / 2);
   }
 
